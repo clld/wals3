@@ -1,6 +1,7 @@
 # Releasing WALS Online
 
 ```shell
+git clone --branch v2020.6 --depth 1 https://github.com/cldf-datasets/wals
 git clone https://github.com/clld/wals3
 cd wals3
 pip install -e .[test]
