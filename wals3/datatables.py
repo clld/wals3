@@ -55,7 +55,8 @@ class Datapoints(datatables.Values):
         query = super(Datapoints, self).base_query(query)
         if self.language:
             query = query.join(Feature, Feature.pk == common.ValueSet.parameter_pk)\
-                .join(Chapter, Area)\
+                .join(Chapter)\
+                .join(Area)\
                 .join(common.DomainElement,
                       common.Value.domainelement_pk == common.DomainElement.pk).options(
                     joinedload(common.Value.domainelement),

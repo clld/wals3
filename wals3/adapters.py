@@ -65,15 +65,15 @@ class Matrix(CsvDump):
         return DBSession.query(Language)\
             .order_by(Language.id)\
             .options(
-                subqueryload('languageidentifier').subqueryload('identifier'),
-                subqueryload('countries'),
+                subqueryload(Language.languageidentifier).subqueryload(LanguageIdentifier.identifier),
+                subqueryload(Language.countries),
                 joinedload(Language.valuesets).joinedload(ValueSet.values),
                 joinedload(WalsLanguage.genus).joinedload(Genus.family))
 
     def get_fields(self, req):  # pragma: no cover
         if not self._fields:
             self._fields = [f[0] for f in self.md_fields]
-            self._fields.extend(['{0.id} {0.name}'.format(p) for p in self._parameters])
+            self._fields.extend([f'{p.id} {p.name}' for p in self._parameters])
         return self._fields
 
     def row(self, req, fp, item, index):  # pragma: no cover

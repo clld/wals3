@@ -29,6 +29,5 @@ Thus, a release of WALS Online is always bound to a release of this repository.
 
 - Store a db dump:
   ```shell
-  pg_dump -xO wals3 > wals3.sql
+  pg_dump -xO --compress gzip:9 wals3 > wals3.sql.gz
   ```
-

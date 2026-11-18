@@ -1,19 +1,19 @@
+from sqlalchemy import TIMESTAMP, cast
 from sqlalchemy.orm import joinedload
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound, HTTPNotFound
 
 from clld.db.meta import DBSession
-from clld.db.models.common import ValueSet, Source, Language, LanguageIdentifier, Identifier, Config
+from clld.db.models.common import Source, Language, LanguageIdentifier, Identifier, Config
 from clld.db.util import icontains
 from clld.web.views.olac import OlacConfig, olac_with_cfg, Participant, Institution
-from clld.util import summary
 
 from wals3.models import Family, Genus, Feature, WalsLanguage
 from wals3.util import LanguoidSelect
 
 
 @view_config(route_name='languoids', renderer='json')
-def languoids(request):
+def languoids(request):  # noqa: C901
     if request.params.get('id'):
         if '-' not in request.params['id']:
             return HTTPNotFound()
@@ -35,36 +35,37 @@ def languoids(request):
         .filter(icontains(Language.name, qs))\
         .order_by(WalsLanguage.ascii_name).limit(max_results)
 
-    res = [l for l in query]
+    res = [lg for lg in query]
 
     if len(res) < max_results:
         max_results = max_results - len(res)
 
         # fill up suggestions with matching alternative names:
-        for l in DBSession.query(Language)\
-                .join(Language.languageidentifier, LanguageIdentifier.identifier)\
+        for lg in DBSession.query(Language)\
+                .join(Language.languageidentifier)\
+                .join(LanguageIdentifier.identifier)\
                 .filter(icontains(Identifier.name, qs))\
                 .order_by(WalsLanguage.ascii_name).limit(max_results):
-            if l not in res:
-                res.append(l)
+            if lg not in res:
+                res.append(lg)
 
     if len(res) < max_results:
         max_results = max_results - len(res)
 
         # fill up with matching genera:
-        for l in DBSession.query(Genus)\
+        for lg in DBSession.query(Genus)\
                 .filter(icontains(Genus.name, qs))\
                 .order_by(Genus.name).limit(max_results):
-            res.append(l)
+            res.append(lg)
 
     if len(res) < max_results:
         max_results = max_results - len(res)
 
         # fill up with matching families:
-        for l in DBSession.query(Family)\
+        for lg in DBSession.query(Family)\
                 .filter(icontains(Family.name, qs))\
                 .order_by(Family.name).limit(max_results):
-            res.append(l)
+            res.append(lg)
 
     ms = LanguoidSelect(request, None, None, url='x')
     return dict(results=list(map(ms.format_result, res)), context={}, more=False)
@@ -78,16 +79,6 @@ def info(request):
         'values': [{'name': d.name, 'number': i + 1}
                    for i, d in enumerate(feature.domain)],
     }
-
-
-@view_config(route_name='datapoint', request_method='POST')
-def comment(request):
-    """check whether a blog post for the datapoint does exist.
-
-    if not, create one and redirect there.
-    """
-    vs = ValueSet.get('%(fid)s-%(lid)s' % request.matchdict)
-    return HTTPFound(blog(request).post_url(vs, request, create=True) + '#comment')
 
 
 @view_config(route_name='genealogy', renderer='genealogy.mako')
@@ -124,9 +115,9 @@ class OlacConfigSource(OlacConfig):
     def query_records(self, req, from_=None, until=None):
         q = self._query(req).order_by(Source.pk)
         if from_:
-            q = q.filter(Source.updated >= from_)
+            q = q.filter(Source.updated >= cast(from_, TIMESTAMP(timezone=True)))
         if until:
-            q = q.filter(Source.updated < until)
+            q = q.filter(Source.updated < cast(until, TIMESTAMP(timezone=True)))
         return q
 
     def format_identifier(self, req, item):
@@ -139,7 +130,7 @@ class OlacConfigSource(OlacConfig):
 
     def description(self, req):
         return {
-            'archiveURL': 'http://%s/refdb_oai' % req.dataset.domain,
+            'archiveURL': f'https://{req.dataset.domain}/refdb_oai',
             'participants': [
                 Participant("Admin", 'Robert Forkel', 'robert_forkel@eva.mpg.de'),
             ] + [Participant("Editor",
@@ -149,7 +140,7 @@ class OlacConfigSource(OlacConfig):
             'institution': Institution(
                 req.dataset.publisher_name,
                 req.dataset.publisher_url,
-                '%s, Germany' % req.dataset.publisher_place,
+                f'{req.dataset.publisher_place}, Germany',
             ),
             'synopsis':
                 'The World Atlas of Language Structures Online is a large database '

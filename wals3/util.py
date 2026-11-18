@@ -18,6 +18,8 @@ from clld.web.icon import ICON_MAP, Icon
 import wals3
 from wals3.models import Feature, WalsLanguage, Genus
 
+assert wals3
+
 
 def credits(*args, **kw):
     return {
@@ -50,7 +52,7 @@ class LanguoidSelect(MultiSelect):
 
     def format_result(self, l):
         return dict(
-            id='%s-%s' % (l.__class__.__name__.lower()[0], l.id),
+            id=f'{l.__class__.__name__.lower()[0]}-{l.id}',
             text=l.name,
             type=l.__class__.__name__)
 
@@ -98,8 +100,8 @@ def contribution_detail_html(context=None, request=None, **kw):
             .group_by(Value.domainelement_pk)
         feature.counts = dict(counts)
         table = soup(adapter.render(feature, request), features='html5lib')
-        values = '\n'.join('%s' % table.find(tag).extract() for tag in ['thead', 'tbody'])
-        c = c.replace('__values_%s__' % feature.id, values)
+        values = '\n'.join(f'{table.find(tag).extract()}' for tag in ['thead', 'tbody'])
+        c = c.replace(f'__values_{feature.id}__', values)
 
     return {'text': c.replace('http://wals.info', request.application_url)}
 
@@ -114,7 +116,7 @@ def _valuesets(parameter):
 
 def parameter_detail_tab(context=None, request=None, **kw):
     query = _valuesets(context).options(
-        joinedload(ValueSet.language).joinedload(WalsLanguage.genus).joinedload(Genus.family))
+        joinedload(ValueSet.language.of_type(WalsLanguage)).joinedload(WalsLanguage.genus).joinedload(Genus.family))
     return dict(datapoints=query)
 
 
