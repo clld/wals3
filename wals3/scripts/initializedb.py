@@ -273,7 +273,7 @@ def main(args):  # pragma: no cover
     DBSession.flush()
 
 
-def prime_cache(args):
+def prime_cache(args):  # pragma: no cover
     # add number of data points per parameter
     for feat in DBSession.query(models.Feature):
         q = DBSession.query(common.ValueSet.language_pk)\

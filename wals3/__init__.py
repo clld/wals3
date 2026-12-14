@@ -92,11 +92,6 @@ def sample_factory(req):
     return Sample()
 
 
-class WalsIcon(Icon):
-    def url(self, req):
-        return svg.data_url(svg.icon(self.name))
-
-
 def main(global_config, **settings):
     """return a Pyramid WSGI application."""
     settings['route_patterns'] = {
