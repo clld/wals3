@@ -45,7 +45,10 @@ def map_marker(ctx, req):
     """
     res = icon_from_req(ctx, req)
     assert res
-    return res.url(req)
+    try:
+        return res.url(req)
+    except:
+        return svg.data_url(svg.icon('cFFFFFF'))
 
 
 class WalsCtxFactoryQuery(CtxFactoryQuery):

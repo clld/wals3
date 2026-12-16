@@ -8,6 +8,7 @@ from clld.db.meta import DBSession
     "method,path",
     [
         ('get_html', '/'),
+        ('get_json', '/feature/45A.geojson?domainelement=45A-4&tg_format=map&v1=cfff&v2=cff0&v3=91bs8c&v4=c00d'),
         ('get_html', '/about/credits'),
         ('get_html', '/combinations/55A_89A'),
         ('get_html', '/feature-info/3A'),
