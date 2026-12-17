@@ -35,6 +35,12 @@ def icon_spec_factory(ctx, req):
 
 def icon_from_req(ctx, req):
     res = Icon.from_req(ctx, req, icon_spec_factory=icon_spec_factory)
+    try:
+        # Conversion to rgb color might raise exceptions and we don't want that to happen in
+        # templates.
+        assert res.color
+    except:
+        return Icon('cFF6600', opacity=0.6)
     if not res:
         return Icon('cFF6600', opacity=0.6)
     if res.name.startswith('a000'):
